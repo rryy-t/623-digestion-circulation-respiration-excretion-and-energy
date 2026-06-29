@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: 'Malgun Gothic', sans-serif;
+      background-color: #f0f4f8;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+      transition: background-color 0.2s ease;
+    }
+    body.wrong-flash {
+      background-color: #ffcccc !important;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+    h1 { color: #2c3e50; margin-bottom: 5px; }
+    
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 10px;
+    }
+    .status-box {
+      background-color: #eef2f7;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 1.15em;
+      font-weight: bold;
+      border-left: 5px solid #3498db;
+      line-height: 1.6;
+      flex: 1;
+      text-align: center;
+    }
+    .btn-reset {
+      background-color: #7f8c8d;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1em;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+    .btn-reset:hover { background-color: #616a6b; }
+    
+    .card-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+      min-height: 90px;
+      padding: 15px;
+      background: #fafafa;
+      border: 2px dashed #bdc3c7;
+      border-radius: 12px;
+    }
+    .card {
+      display: inline-block;
+      padding: 10px 18px;
+      background: white;
+      border: 2px solid #bdc3c7;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1em;
+      user-select: none;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+      transition: all 0.2s;
+    }
+    .card:hover { border-color: #3498db; transform: translateY(-2px); }
+    .card.selected { background-color: #3498db; color: white; border-color: #2980b9; }
+
+    .dashboard-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    .station-box {
+      background: #f8f9fa;
+      border: 2px solid #dcdde1;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-station {
+      padding: 15px 5px;
+      font-size: 1.05em;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+    }
+    .btn-소화계 { background-color: #e67e22; }
+    .btn-호흡계 { background-color: #2ecc71; }
+    .btn-배설계 { background-color: #e74c3c; }
+
+    .storage-box {
+      background-color: white;
+      border: 2px dashed #bdc3c7;
+      border-radius: 8px;
+      min-height: 120px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+    .storage-box .card { cursor: default; width: 80%; box-shadow: none; border-color: #95a5a6; background: #f1f2f6; color: #2c3e50; }
+    
+    .score-board { font-size: 1.25em; margin-top: 20px; color: #2c3e50; font-weight: bold; }
+
+    .quiz-section {
+      margin-top: 35px;
+      border: 2px solid #9b59b6;
+      border-radius: 16px;
+      padding: 25px;
+      background-color: #fdfaf0;
+      text-align: left;
+    }
+    .quiz-title {
+      font-size: 1.35em;
+      color: #8e44ad;
+      font-weight: bold;
+      border-bottom: 2px solid #9b59b6;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .quiz-block { margin-bottom: 25px; }
+    .quiz-q { font-size: 1.1em; font-weight: bold; margin-bottom: 10px; color: #2c3e50; }
+    
+    .formula-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: white;
+      padding: 15px 10px;
+      border-radius: 12px;
+      border: 1px solid #bdc3c7;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .formula-line span {
+      font-weight: bold;
+      font-size: 1.1em;
+      color: #7f8c8d;
+    }
+    .drop-slot {
+      width: 100px;
+      height: 38px;
+      border: 2px dashed #9b59b6;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9em;
+      background: #f4ecf7;
+      color: #8e44ad;
+    }
+    .drop-slot.filled {
+      background: #9b59b6;
+      color: white;
+      border-style: solid;
+    }
+    .fixed-slot-a {
+      padding: 0 6px;
+      min-width: 110px;
+      height: 38px;
+      border: 2px solid #e67e22;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      background: #fdf2e9;
+      color: #d35400;
+      font-size: 0.85em;
+    }
+    
+    .subjective-box { margin-top: 15px; display: flex; gap: 10px; }
+    .input-ans { padding: 10px; font-size: 1.1em; border: 2px solid #9b59b6; border-radius: 8px; width: 200px; outline: none; }
+    .btn-submit-ans { padding: 10px 20px; background-color: #9b59b6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>기관계 통합 작용 분류 챌린지</h1>
+
+  <div class="top-bar">
+    <div class="status-box">
+      📢 <b>미션:</b> 세포호흡을 통해 생명활동에 필요한 에너지를 얻게 하세요!
+    </div>
+    <button class="btn-reset" onclick="initGame()">🔄 다시하기</button>
+  </div>
+  
+  <div id="stage-1-area">
+    <p style="font-size:0.9em; color:#7f8c8d; text-align: left;">👇 물질 카드를 선택(다중 선택 가능)한 후, 알맞은 기관계 버튼을 누르세요.</p>
+    
+    <div class="card-container" id="card-deck">
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="호흡계">이산화 탄소</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="소화계">지방산</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="배설계">요소</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="소화계">포도당</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="호흡계">산소</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="소화계">녹말</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="배설계">암모니아</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="소화계">아미노산</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="호흡계">수증기</div>
+      <div class="card" onclick="this.classList.toggle('selected')" data-type="배설계">오줌</div>
+    </div>
+
+    <div class="dashboard-container">
+      <div class="station-box">
+        <button class="btn-station btn-소화계" onclick="submitToStation('소화계')">소화계</button>
+        <div class="storage-box" id="storage-소화계"></div>
+      </div>
+      <div class="station-box">
+        <button class="btn-station btn-호흡계" onclick="submitToStation('호흡계')">호흡계</button>
+        <div class="storage-box" id="storage-호흡계"></div>
+      </div>
+      <div class="station-box">
+        <button class="btn-station btn-배설계" onclick="submitToStation('배설계')">배설계</button>
+        <div class="storage-box" id="storage-배설계"></div>
+      </div>
+    </div>
+    <div class="score-board" id="score-text">분류할 남은 카드: 10개</div>
+  </div>
+
+  <div id="stage-2-area" class="quiz-section" style="display: none;">
+    <div class="quiz-title">🔬 2단계: 세포호흡 마스터 챌린지</div>
+    
+    <div class="quiz-block" id="q1-area">
+      <div class="quiz-q">Q1. 영양소와 산소를 이용해 에너지를 만드는 세포 내 호흡 장소는 어디일까요?</div>
+      <div style="display: flex; gap: 15px; justify-content: center; margin-top: 10px;" id="q1-selectors">
+        <button class="card" id="q1-opt1" onclick="checkQ1('엽록체')">🌿 엽록체</button>
+        <button class="card" id="q1-opt2" onclick="checkQ1('마이토콘드리아')">⚡ 마이토콘드리아</button>
+      </div>
+    </div>
+
+    <div class="quiz-block" id="q2-block" style="display: none; border-top: 1px dashed #ccc; padding-top: 20px;">
+      <div class="quiz-q">Q2. 아래 널려 있는 물질 카드를 클릭하고, <b>[세포 호흡과정식]</b>의 알맞은 빈칸을 차례대로 채우세요!</div>
+      <div class="card-container" id="quiz-deck" style="background: #fff;">
+        <div class="card" onclick="handleQuizCardClick('포도당', this)">포도당</div>
+        <div class="card" onclick="handleQuizCardClick('물', this)">물</div>
+        <div class="card" onclick="handleQuizCardClick('산소', this)">산소</div>
+        <div class="card" onclick="handleQuizCardClick('이산화 탄소', this)">이산화 탄소</div>
+      </div>
+      <div class="formula-line">
+        <div class="drop-slot" id="slot-1">빈칸 1</div><span>+</span>
+        <div class="drop-slot" id="slot-2">빈칸 2</div><span>➔</span>
+        <div class="drop-slot" id="slot-3">빈칸 3</div><span>+</span>
+        <div class="drop-slot" id="slot-4">빈칸 4</div><span>+</span>
+        <div class="fixed-slot-a">A (A에 들어갈 말)</div>
+      </div>
+    </div>
+
+    <div class="quiz-block" id="q3-block" style="display: none; border-top: 1px dashed #ccc; padding-top: 20px;">
+      <div class="quiz-q" style="color: #c0392b;">🔥 FINAL 주관식 미션! (위의 세포 호흡과정식의 [A]를 참고하세요)</div>
+      <div class="quiz-q">Q3. 마이토콘드리아에서 세포호흡으로 얻어지며 체온유지, 성장, 근육활동, 정신활동 등 여러가지 생명활동에 이용되는 것은 무엇일까요?</div>
+      <div class="subjective-box">
+        <input type="text" id="final-input" class="input-ans" placeholder="정답을 입력하세요">
+        <button class="btn-submit-ans" onclick="checkQ3()">정답 제출</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentSlotIndex = 1;
+  let remainingCount = 10;
+
+  function triggerWrongAction(message) {
+    document.body.classList.add('wrong-flash');
+    setTimeout(() => {
+      alert(message);
+      document.body.classList.remove('wrong-flash');
+    }, 50);
+  }
+
+  function submitToStation(stationId) {
+    const selectedCards = document.querySelectorAll('#card-deck .card.selected');
+    if (selectedCards.length === 0) return;
+
+    let hasWrong = false;
+    selectedCards.forEach(card => {
+      if (card.getAttribute('data-type') !== stationId) hasWrong = true;
+    });
+
+    if (!hasWrong) {
+      const storageBox = document.getElementById(`storage-${stationId}`);
+      selectedCards.forEach(card => {
+        const packedCard = document.createElement('div');
+        packedCard.className = 'card';
+        packedCard.innerText = card.innerText;
+        storageBox.appendChild(packedCard);
+        
+        card.style.display = 'none';
+        card.classList.remove('selected');
+        remainingCount--;
+      });
+      document.getElementById('score-text').innerText = `분류할 남은 카드: ${remainingCount}개`;
+
+      if (remainingCount === 0) {
+        document.getElementById('score-text').innerHTML = `<b style="color: #2ecc71;">➔ 1단계 분류 완료! 아래에서 세포호흡 단계를 이어가세요.</b>`;
+        
+        // ★ 핵심 버그 교정: 2단계 영역을 물리적으로 먼저 켜서 활성화 시킨 후 안전하게 알림창 로출
+        document.getElementById('stage-2-area').style.display = 'block';
+        
+        setTimeout(() => {
+          alert("🎉 1단계 분류 완료! 세포호흡 단계로 진입합니다. 🎉\n\n마이토콘드리아 퀴즈와 세포 호흡과정식 완성 미션에 도전하세요!");
+        }, 80);
+      }
+    } else {
+      triggerWrongAction(`❌ 오답입니다! [${stationId}]에 맞지 않는 물질이 포함되어 있습니다. 다시 한번 생각해 보세요!`);
+      selectedCards.forEach(card => card.classList.remove('selected'));
+    }
+  }
+
+  function checkQ1(ans) {
+    if(ans === '마이토콘드리아') {
+      document.getElementById('q1-opt2').style.background = '#2ecc71';
+      document.getElementById('q1-opt2').style.color = 'white';
+      document.getElementById('q1-opt1').style.display = 'none';
+      document.getElementById('q2-block').style.display = 'block';
+      shuffleQuizCards();
+    } else {
+      triggerWrongAction("❌ 틀렸습니다! 마이토콘드리아와 엽록체의 기능을 다시 한번 생각해 보세요!");
+      document.getElementById('q1-opt1').style.background = '#e74c3c';
+      document.getElementById('q1-opt1').style.color = 'white';
+    }
+  }
+
+  function handleQuizCardClick(name, element) {
+    if (currentSlotIndex === 1 || currentSlotIndex === 2) {
+      if (name === '산소' || name === '포도당') {
+        document.getElementById(`slot-${currentSlotIndex}`).innerText = name;
+        document.getElementById(`slot-${currentSlotIndex}`).classList.add('filled');
+        element.style.display = 'none';
+        currentSlotIndex++;
+      } else { 
+        triggerWrongAction("❌ 세포호흡의 반응물(재료)이 아닙니다! 다시 한번 생각해 보세요!"); 
+      }
+    } 
+    else if (currentSlotIndex === 3 || currentSlotIndex === 4) {
+      if (name === '물' || name === '이산화 탄소') {
+        document.getElementById(`slot-${currentSlotIndex}`).innerText = name;
+        document.getElementById(`slot-${currentSlotIndex}`).classList.add('filled');
+        element.style.display = 'none';
+        currentSlotIndex++;
+        
+        if(currentSlotIndex === 5) {
+          document.getElementById('quiz-deck').style.display = 'none';
+          document.getElementById('q3-block').style.display = 'block';
+        }
+      } else { 
+        triggerWrongAction("❌ 세포호흡 결과로 생성되는 물질이 아닙니다! 다시 한번 생각해 보세요!"); 
+      }
+    }
+  }
+
+  function checkQ3() {
+    const userAns = document.getElementById('final-input').value.trim();
+    if (userAns === '에너지') {
+      const inputField = document.getElementById('final-input');
+      const submitBtn = document.querySelector('.btn-submit-ans');
+      if(inputField && submitBtn) {
+        inputField.disabled = true;
+        inputField.style.background = '#eef9f2';
+        inputField.style.borderColor = '#2ecc71';
+        inputField.style.color = '#27ae60';
+        inputField.style.fontWeight = 'bold';
+        submitBtn.style.display = 'none';
+      }
+      
+      setTimeout(() => {
+        alert("🎉 축하합니다! 세포호흡 전 과정 클리어! 🎉\n\n기관계의 통합 작용을 통해 영양소와 산소를 전달하고, 최종적으로 마이토콘드리아에서 우리 몸에 필요한 [에너지]를 완벽하게 생산해 냈습니다!");
+      }, 100);
+      
+    } else {
+      triggerWrongAction("❌ 정답이 아닙니다! 다시 한번 생각해 보세요! \n(힌트: 초성 ㅇㄴㅈ)");
+    }
+  }
+
+  function initGame() {
+    remainingCount = 10;
+    currentSlotIndex = 1;
+    
+    document.getElementById('stage-1-area').style.display = 'block';
+    document.getElementById('stage-2-area').style.display = 'none';
+    document.getElementById('score-text').innerText = `분류할 남은 카드: 10개`;
+    
+    document.getElementById('storage-소화계').innerHTML = "";
+    document.getElementById('storage-호흡계').innerHTML = "";
+    document.getElementById('storage-배설계').innerHTML = "";
+
+    // 2단계 요소 복원 기본 세팅
+    document.getElementById('q1-opt1').style.display = 'inline-block';
+    document.getElementById('q1-opt1').style.background = 'white';
+    document.getElementById('q1-opt1').style.color = '#2c3e50';
+    document.getElementById('q1-opt2').style.background = 'white';
+    document.getElementById('q1-opt2').style.color = '#2c3e50';
+    document.getElementById('q2-block').style.display = 'none';
+    document.getElementById('q3-block').style.display = 'none';
+    
+    for(let i = 1; i <= 4; i++) {
+      const slot = document.getElementById(`slot-${i}`);
+      if(slot) { slot.classList.remove('filled'); slot.innerText = `빈칸 ${i}`; }
+    }
+    
+    const finalInput = document.getElementById('final-input');
+    const submitBtn = document.querySelector('.btn-submit-ans');
+    if(finalInput && submitBtn) {
+      finalInput.disabled = false;
+      finalInput.value = "";
+      finalInput.style.background = 'white';
+      finalInput.style.borderColor = '#9b59b6';
+      finalInput.style.color = 'black';
+      submitBtn.style.display = 'inline-block';
+    }
+
+    const deck = document.getElementById('card-deck');
+    const cards = Array.from(deck.children);
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      deck.appendChild(cards[j]);
+    }
+    cards.forEach(card => {
+      card.style.display = 'inline-block';
+      card.classList.remove('selected');
+    });
+  }
+
+  function shuffleQuizCards() {
+    const qDeck = document.getElementById('quiz-deck');
+    if (!qDeck) return;
+    qDeck.style.display = 'flex';
+    const qCards = Array.from(qDeck.children);
+    for (let i = qCards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      qDeck.appendChild(qCards[j]);
+    }
+    qCards.forEach(c => c.style.display = 'inline-block');
+  }
+
+  initGame();
+</script>
+</body>
+</html>
